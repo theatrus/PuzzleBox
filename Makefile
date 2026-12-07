@@ -1,14 +1,5 @@
 SHELL := /usr/bin/env bash
 
-# Compiler settings
-ifeq ($(shell uname),Darwin)
-	CC := $(lastword $(sort $(wildcard /opt/homebrew/opt/gcc/bin/gcc-[0-9]* /usr/local/opt/gcc/bin/gcc-[0-9]*)))
-else
-	CC := gcc
-endif
-CFLAGS = -O -g -D_GNU_SOURCE $(shell pkg-config --cflags popt)
-LDFLAGS = $(shell pkg-config --libs popt) -lm
-
 # Get docker container information
 DOCKER_REPO ?= docker.io
 DOCKER_BIN := $(shell type -p docker || type -p nerdctl || type -p nerdctl.lima || exit)
@@ -42,8 +33,9 @@ help: ## This help.
 
 .DEFAULT_GOAL := help
 
-puzzlebox: puzzlebox.c ## Build the puzzlebox binary
-	$(CC) $(CFLAGS) -o $@ $< $(LDFLAGS)
+puzzlebox: Cargo.toml Cargo.lock $(wildcard src/*.rs) ## Build the native Rust generator
+	cargo build --release --locked
+	cp target/release/puzzlebox $@
 
 clean: ## Clean built files
 	rm -f puzzlebox

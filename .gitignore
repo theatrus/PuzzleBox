@@ -6,3 +6,4 @@
 .vscode/
 puzzlebox
 settings.json
+/target/
