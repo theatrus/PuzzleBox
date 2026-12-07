@@ -36,6 +36,24 @@
 #define	SCALEI "0.001"
 #define	scaled(x)	((long long)round((x)*SCALE))
 
+// Forward declarations
+char *normalise (char *t);
+
+// Simple text normalise function
+char *normalise (char *t)
+{
+   if (!t || !*t)
+      return NULL;
+   char *text = t;
+   while (*t)
+   {
+      if (*t == '"')
+         *t = '\'';  // Fixed assignment operator
+      t++;
+   }
+   return text;
+}
+
 int
 main (int argc, const char *argv[])
 {
@@ -306,7 +324,7 @@ main (int argc, const char *argv[])
                   if (optionsTable[o].shortName == 'X')
                   {             // Complexity
                      l = -10;
-                     h = 10;
+                     h = 50;
                   }
                   printf ("<select name='%c' id='%c'>", optionsTable[o].shortName, optionsTable[o].shortName);
                   for (; l <= h; l++)
@@ -354,19 +372,6 @@ main (int argc, const char *argv[])
    }
 
    // Sanity checks and adjustments
-   char *normalise (char *t)
-   {                            // Simple text normalise
-      if (!t || !*t)
-         return NULL;
-      char *text = t;
-      while (*t)
-      {
-         if (*t == '"')
-            *t == '\'';
-         t++;
-      }
-      return text;
-   }
    textend = normalise (textend);
    textsides = normalise (textsides);
    textinside = normalise (textinside);

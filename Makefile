@@ -1,4 +1,14 @@
 SHELL := /usr/bin/env bash
+
+# Compiler settings
+ifeq ($(shell uname),Darwin)
+	CC := $(lastword $(sort $(wildcard /opt/homebrew/opt/gcc/bin/gcc-[0-9]* /usr/local/opt/gcc/bin/gcc-[0-9]*)))
+else
+	CC := gcc
+endif
+CFLAGS = -O -g -D_GNU_SOURCE $(shell pkg-config --cflags popt)
+LDFLAGS = $(shell pkg-config --libs popt) -lm
+
 # Get docker container information
 DOCKER_REPO ?= docker.io
 DOCKER_BIN := $(shell type -p docker || type -p nerdctl || type -p nerdctl.lima || exit)
@@ -33,11 +43,12 @@ help: ## This help.
 .DEFAULT_GOAL := help
 
 puzzlebox: puzzlebox.c ## Build the puzzlebox binary
-ifeq ($(shell uname),Darwin)
-	/usr/local/opt/gcc/bin/gcc-8 -L/usr/local/lib -I/usr/local/include -O -o $@ $< -lpopt -lm -g -D_GNU_SOURCE
-else
-	cc -O -o $@ $< -lpopt -lm -g -D_GNU_SOURCE
-endif
+	$(CC) $(CFLAGS) -o $@ $< $(LDFLAGS)
+
+clean: ## Clean built files
+	rm -f puzzlebox
+
+.PHONY: clean
 
 envs: ## show the environments
 	$(shell echo -e "${CONTAINER_STRING}\n\t${CONTAINER_PROJECT}\n\t${CONTAINER_NAME}\n\t${CONTAINER_TAG}")
